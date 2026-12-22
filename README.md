@@ -4,7 +4,7 @@
 
 **NEON STRIKE** is a minimal, dark-themed browser typing shooter built with Phaser 3 and vanilla JavaScript. Type incoming comet and asteroid words to lock on, fire physical projectiles from your spaceship, and defend your perimeter across multiple modes.
 
-**[PLAY NEON STRIKE](https://mohitsuwalka.github.io/neon-strike/)**
+**[PLAY NEON STRIKE](https://neon-strike-steel.vercel.app/)**
 
 ---
 
@@ -87,7 +87,7 @@ Phaser 3.90.0 is loaded from jsDelivr, so an internet connection is required whe
 
 ## Live Demo
 
-**[https://mohitsuwalka.github.io/neon-strike/](https://mohitsuwalka.github.io/neon-strike/)**
+**[https://neon-strike-steel.vercel.app/](https://neon-strike-steel.vercel.app/)**
 
 ## Developer
 
