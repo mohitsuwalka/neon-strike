@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08090C" />
+  <title>NEON STRIKE — Typing Space Defence</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+</head>
+<body>
+  <main id="game-container" aria-label="Neon Strike typing shooter game"></main>
+
+  <div class="ns-top-sound" id="menu-sound-bar">
+    <button class="ns-icon-btn" id="btn-global-sound" aria-label="Toggle sound">SOUND: ON</button>
+  </div>
+
+  <div class="ns-game-bar" id="game-quick-bar">
+    <button class="ns-icon-btn" id="btn-game-sound" aria-label="Toggle sound">SFX: ON</button>
+    <button class="ns-icon-btn" id="btn-mobile-kb" aria-label="Open keyboard">KEYS</button>
+    <button class="ns-icon-btn" id="btn-game-pause" aria-label="Pause game">PAUSE</button>
+  </div>
+
+  <input
+    id="mobile-typing-input"
+    class="ns-mobile-input"
+    type="text"
+    autocomplete="off"
+    autocorrect="off"
+    autocapitalize="off"
+    spellcheck="false"
+    aria-label="Mobile typing input"
+  />
+
+  <section id="ui-layer" class="ns-layer" aria-live="polite"></section>
+
+  <!-- Config & Data -->
+  <script src="js/config/constants.js"></script>
+  <script src="js/data/words.js"></script>
+
+  <!-- Modular Systems -->
+  <script src="js/systems/storage.js"></script>
+  <script src="js/systems/audio.js"></script>
+  <script src="js/systems/wordManager.js"></script>
+  <script src="js/systems/scoring.js"></script>
+  <script src="js/systems/typingSystem.js"></script>
+  <script src="js/systems/powerupManager.js"></script>
+  <script src="js/effects/ships.js"></script>
+  <script src="js/systems/enemyManager.js"></script>
+
+  <!-- UI Shell & Scenes -->
+  <script src="js/ui/overlays.js"></script>
+  <script src="js/scenes/MenuScene.js"></script>
+  <script src="js/scenes/GameScene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
