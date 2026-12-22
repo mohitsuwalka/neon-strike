@@ -4,6 +4,7 @@ class EnemyManager {
     this.wordManager = wordManager;
     this.difficulty = NS_CONFIG.DIFFICULTIES[difficultyId] || NS_CONFIG.DIFFICULTIES.standard;
     this.enemies = [];
+    this.nextId = 1;
   }
 
   clearAll() {
@@ -102,8 +103,8 @@ class EnemyManager {
     });
 
     const barW = 136;
-    const barBg = this.scene.add.rectangle(0, -50, barW, 4, 0x1c222d, 1);
-    const barFill = this.scene.add.rectangle(-barW / 2, -50, barW, 4, NS_CONFIG.COLORS.ACCENT_HEX, 0.95)
+    const barBg = this.scene.add.rectangle(0, -86, barW, 4, 0x1c222d, 1);
+    const barFill = this.scene.add.rectangle(-barW / 2, -86, barW, 4, NS_CONFIG.COLORS.ACCENT_HEX, 0.95)
       .setOrigin(0, 0.5);
     entity.container.add([barBg, barFill]);
     entity.hpBarFill = barFill;
@@ -159,7 +160,8 @@ class EnemyManager {
     const container = this.scene.add.container(opts.x, opts.y).setDepth(opts.isBoss ? 7 : 5);
     const ship = NS_SHIPS.createEnemyGraphic(this.scene, opts.type);
 
-    const labelY = opts.isBoss ? 50 : opts.type === 'tank' ? 35 : 27;
+    // Place word label ABOVE each comet/asteroid so player bullets fly cleanly upward into the rock.
+    const labelY = opts.isBoss ? -64 : opts.type === 'tank' ? -40 : opts.type === 'bomber' ? -36 : opts.type === 'powerup' ? -28 : -31;
     const fontSize = opts.isBoss ? '20px' : opts.isPowerup ? '14px' : '16px';
 
     const labelBg = this.scene.add.rectangle(0, labelY, 20, 22, C.BG_HEX, 0.78);
@@ -180,6 +182,7 @@ class EnemyManager {
     container.add([ship, labelBg, typedText, nextText, restText]);
 
     const enemy = {
+      id: this.nextId++,
       x: opts.x,
       baseX: opts.x,
       y: opts.y,
@@ -199,6 +202,9 @@ class EnemyManager {
       powerupType: opts.powerupType || null,
       powerupLabel: opts.powerupLabel || null,
       active: true,
+      completed: false,
+      destroyed: false,
+      pendingIsPerfect: false,
       hadMistake: false,
       hitFlash: 0,
       knockY: 0,
@@ -214,11 +220,11 @@ class EnemyManager {
       hpBarWidth: 0
     };
 
-    // Multi-HP bar for Tank
+    // Multi-HP bar for large armored asteroid (Tank) above its word label
     if (opts.type === 'tank') {
       const barW = 46;
-      const barBg = this.scene.add.rectangle(0, -28, barW, 3, 0x1c222d, 1);
-      const barFill = this.scene.add.rectangle(-barW / 2, -28, barW, 3, C.ACCENT_HEX, 0.9).setOrigin(0, 0.5);
+      const barBg = this.scene.add.rectangle(0, -56, barW, 3, 0x1c222d, 1);
+      const barFill = this.scene.add.rectangle(-barW / 2, -56, barW, 3, C.ACCENT_HEX, 0.9).setOrigin(0, 0.5);
       container.add([barBg, barFill]);
       enemy.hpBarFill = barFill;
       enemy.hpBarWidth = barW;
@@ -308,10 +314,9 @@ class EnemyManager {
         enemy.ship.setAlpha(Phaser.Math.Linear(enemy.ship.alpha, hidden ? 0.45 : 1, dt * 8));
       }
 
-      // Bomber behaviour: drops a drone mine once past mid-screen
-      if (enemy.type === 'bomber' && !enemy.bomberDropped && enemy.y > 265) {
-        enemy.bomberDropped = true;
-        this.spawnDrone(enemy.x + Phaser.Math.Between(-26, 26), enemy.y + 18, wave);
+      // Gentle tumble rotation for pure rocky asteroids (not comets with upward tails or powerups)
+      if (enemy.type === 'fighter' || enemy.type === 'tank') {
+        enemy.ship.rotation += (enemy.type === 'tank' ? 0.25 : 0.45) * speedFactor * dt;
       }
 
       // Hit flash feedback

@@ -56,6 +56,15 @@ class PowerupManager {
     if (type === 'emp') {
       return { label: 'EMP PULSE', type: 'emp' };
     }
+    if (type === 'weapon_triple') {
+      return { label: 'TRIPLE SHOT (11s)', type: 'weapon', weaponId: 'triple' };
+    }
+    if (type === 'weapon_plasma') {
+      return { label: 'PLASMA CANNON (11s)', type: 'weapon', weaponId: 'plasma' };
+    }
+    if (type === 'weapon_missile') {
+      return { label: 'HOMING MISSILES +12', type: 'weapon', weaponId: 'missile' };
+    }
     return { label: 'BOOST', type };
   }
 

@@ -289,11 +289,14 @@ const NS_WORDS = {
     'visualization'
   ],
 
-  // Special themed short labels for power-up capsules
+  // Special themed short labels for power-up & weapon upgrade capsules
   powerups: [
     { type: 'slow', word: 'slow', label: 'SLOW MOTION' },
     { type: 'emp', word: 'emp', label: 'EMP PULSE' },
     { type: 'shield', word: 'shield', label: 'SHIELD' },
-    { type: 'rapid', word: 'rapid', label: 'RAPID FIRE' }
+    { type: 'rapid', word: 'rapid', label: 'RAPID FIRE' },
+    { type: 'weapon_triple', word: 'triple', label: 'TRIPLE SHOT' },
+    { type: 'weapon_plasma', word: 'plasma', label: 'PLASMA CANNON' },
+    { type: 'weapon_missile', word: 'rocket', label: 'HOMING MISSILES' }
   ]
 };

@@ -142,6 +142,8 @@ const NS_UI = {
           <span>·</span>
           <span>BEST WPM <strong class="accent">${save.stats.bestWpm}</strong></span>
           <span>·</span>
+          <span>COINS <strong class="accent">${save.coins}</strong></span>
+          <span>·</span>
           <span>LVL <strong>${save.level}</strong></span>
         </div>
 
@@ -161,7 +163,7 @@ const NS_UI = {
 
           <div class="ns-menu-grid">
             <button class="ns-btn" id="ui-modes">GAME MODES</button>
-            <button class="ns-btn" id="ui-hangar">SHIPS &amp; BADGES</button>
+            <button class="ns-btn" id="ui-hangar">ARMORY &amp; SHIPS</button>
             <button class="ns-btn" id="ui-stats">STATISTICS</button>
             <button class="ns-btn" id="ui-settings">SETTINGS</button>
           </div>
@@ -272,13 +274,36 @@ const NS_UI = {
       `;
     }).join('');
 
+    const weaponCards = Object.values(NS_CONFIG.WEAPONS).map(w => {
+      const unlocked = save.unlockedWeapons.includes(w.id);
+      const selected = save.selectedWeapon === w.id;
+      const canAfford = save.coins >= w.cost;
+      const accentColor = (w.id === 'plasma' || w.id === 'missile') ? '#9B87F5' : '#70C8FF';
+      return `
+        <button class="ns-card ${selected ? 'is-selected' : ''} ${!unlocked && !canAfford ? 'is-locked' : ''}" data-weapon="${w.id}">
+          <div class="ns-card-title">
+            <span style="color:${accentColor}">[${w.key}] ${w.name}</span>
+            ${selected ? '<span class="ns-badge">EQUIPPED</span>' : unlocked ? '<span class="ns-badge ns-badge-muted">EQUIP</span>' : `<span class="ns-badge">${w.cost} CR</span>`}
+          </div>
+          <div class="ns-card-desc">${w.desc}</div>
+          <div class="ns-card-meta">DMG ${w.damage} · AMMO ${w.ammo < 0 ? 'INF' : w.ammo} · ${unlocked ? 'UNLOCKED' : canAfford ? 'CLICK TO UNLOCK' : 'NEED MORE COINS'}</div>
+        </button>
+      `;
+    }).join('');
+
     this.render(`
       <div class="ns-panel">
         <div class="ns-panel-head">
-          <h2 class="ns-panel-title">SHIPS &amp; ACHIEVEMENTS</h2>
-          <button class="ns-icon-btn" id="ui-close">BACK</button>
+          <h2 class="ns-panel-title">ARMORY, SHIPS &amp; BADGES</h2>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="ns-badge">${save.coins} COINS</span>
+            <button class="ns-icon-btn" id="ui-close">BACK</button>
+          </div>
         </div>
         <div class="ns-panel-body">
+          <div class="ns-chart-title">WEAPONS (SWITCH IN-GAME WITH 1–5)</div>
+          <div class="ns-cards">${weaponCards}</div>
+          <div class="ns-chart-title" style="margin-top:8px">SHIPS</div>
           <div class="ns-cards">${shipCards}</div>
           <div class="ns-chart-title" style="margin-top:6px">ACHIEVEMENTS (${save.achievements.length}/${NS_CONFIG.ACHIEVEMENTS.length})</div>
           <div class="ns-guide-list">${badges}</div>
@@ -287,6 +312,25 @@ const NS_UI = {
     `, true);
 
     document.getElementById('ui-close').addEventListener('click', () => { NS_AUDIO.uiClick(); this.showMenu(); });
+    this.root.querySelectorAll('[data-weapon]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.weapon;
+        const unlocked = NS_STORAGE.load().unlockedWeapons.includes(id);
+        if (unlocked) {
+          NS_STORAGE.selectWeapon(id);
+          NS_AUDIO.uiClick();
+          this.showHangar();
+        } else {
+          const res = NS_STORAGE.unlockWeapon(id);
+          if (res.ok) {
+            NS_AUDIO.powerup();
+            this.showHangar();
+          } else {
+            NS_AUDIO.miss();
+          }
+        }
+      });
+    });
     this.root.querySelectorAll('[data-ship]').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.ship;
@@ -317,14 +361,14 @@ const NS_UI = {
             <div class="ns-guide-item"><strong>COMBO STREAKS</strong><span>Consecutive hits scale score multipliers up to ×4 and earn power-ups faster.</span></div>
           </div>
 
-          <div class="ns-chart-title">ENEMY TYPES</div>
+          <div class="ns-chart-title">COMETS &amp; ASTEROIDS</div>
           <div class="ns-guide-list">
-            <div class="ns-guide-item"><strong>SCOUT</strong><span>Small, fast arrow interceptor.</span></div>
-            <div class="ns-guide-item"><strong>FIGHTER</strong><span>Standard weaving combat ship.</span></div>
-            <div class="ns-guide-item"><strong>TANK</strong><span>Heavy armor requiring 2 words to destroy.</span></div>
-            <div class="ns-guide-item"><strong>STEALTH</strong><span>Periodically conceals its word until locked.</span></div>
-            <div class="ns-guide-item"><strong>BOMBER</strong><span>Releases a drone mine mid-flight.</span></div>
-            <div class="ns-guide-item"><strong>BOSS</strong><span>Multi-stage dreadnought carrying drones and loot.</span></div>
+            <div class="ns-guide-item"><strong>ICE COMET</strong><span>Small, fast blue comet with glowing tail.</span></div>
+            <div class="ns-guide-item"><strong>ASTEROID</strong><span>Medium tumbling slate rock.</span></div>
+            <div class="ns-guide-item"><strong>IRON BOULDER</strong><span>Large heavy rock requiring 2 words.</span></div>
+            <div class="ns-guide-item"><strong>SHADOW COMET</strong><span>Phases its word visibility until locked.</span></div>
+            <div class="ns-guide-item"><strong>EMBER COMET</strong><span>Large glowing amber comet; high score reward.</span></div>
+            <div class="ns-guide-item"><strong>SUPER-COMET</strong><span>Colossal multi-stage boss planetoid.</span></div>
           </div>
 
           <div class="ns-chart-title">POWER-UPS (TYPE TO ACTIVATE)</div>
@@ -647,7 +691,7 @@ const NS_UI = {
           <div class="ns-chart-box">
             <div class="ns-chart-title" style="display:flex;justify-content:space-between">
               <span>${result.leveledUp ? `LEVEL UP → LVL ${result.level}` : `LEVEL ${result.level}`}</span>
-              <span style="color:#70C8FF">+${result.xpGained} XP</span>
+              <span style="color:#70C8FF">+${result.xpGained} XP  ·  +${result.coinsEarned || 0} COINS</span>
             </div>
             <div class="ns-bar-track"><div class="ns-bar-fill" style="width:${xpPct}%"></div></div>
             ${unlocksHtml ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${unlocksHtml}</div>` : ''}

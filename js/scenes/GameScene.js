@@ -18,6 +18,7 @@ class GameScene extends Phaser.Scene {
     this.scoring = new ScoringSystem(this.settings.difficulty, this.modeId);
     this.typing = new TypingSystem(this);
     this.powerups = new PowerupManager();
+    this.weapons = new WeaponSystem(this, save.selectedWeapon, save.unlockedWeapons);
     this.enemyManager = new EnemyManager(this, this.wordManager, this.settings.difficulty);
 
     // Run state
@@ -83,6 +84,7 @@ class GameScene extends Phaser.Scene {
       window.removeEventListener('ns-mobile-char', this.onMobileInput);
       window.removeEventListener('ns-toggle-pause', this.onPauseToggle);
       if (this.spawnEvent) this.spawnEvent.remove(false);
+      if (this.weapons) this.weapons.clearAll();
     });
   }
 
@@ -124,9 +126,22 @@ class GameScene extends Phaser.Scene {
       fontFamily: NS_CONFIG.MONO_FAMILY, fontSize: '11px', color: C.ACCENT
     }).setOrigin(1, 0).setDepth(20);
 
-    this.helpText = this.add.text(width / 2, height - 18, 'TYPE TO FIRE  ·  TAB CLEAR TARGET  ·  P PAUSE  ·  ESC MENU', {
+    this.helpText = this.add.text(width / 2, height - 18, 'TYPE TO FIRE  ·  1-5 WEAPONS  ·  TAB CLEAR  ·  P PAUSE', {
       fontFamily: NS_CONFIG.FONT_FAMILY, fontSize: '10px', color: C.GREY_DIM, letterSpacing: 1.4
     }).setOrigin(0.5).setDepth(20);
+
+    // Bottom-left minimal active weapon readout
+    this.weaponNameText = this.add.text(28, height - 42, '', {
+      fontFamily: NS_CONFIG.MONO_FAMILY, fontSize: '11px', fontStyle: 'bold', color: C.ACCENT
+    }).setDepth(20);
+
+    this.weaponAmmoText = this.add.text(28, height - 24, '', {
+      fontFamily: NS_CONFIG.MONO_FAMILY, fontSize: '10px', color: C.GREY
+    }).setDepth(20);
+
+    this.weaponCdBg = this.add.rectangle(195, height - 34, 72, 3, 0x1c222d, 1).setOrigin(0, 0.5).setDepth(20);
+    this.weaponCdFill = this.add.rectangle(195, height - 34, 0, 3, C.ACCENT_HEX, 0.9).setOrigin(0, 0.5).setDepth(21);
+    this.updateWeaponHud();
 
     this.bannerText = this.add.text(width / 2, height * 0.42, '', {
       fontFamily: NS_CONFIG.FONT_FAMILY, fontSize: '26px', fontStyle: 'bold', color: C.WHITE, letterSpacing: 5
@@ -160,10 +175,9 @@ class GameScene extends Phaser.Scene {
         return;
       }
       if (this.bossActive) {
-        const boss = this.enemyManager.getActive().find(e => e.isBoss);
-        if (boss && this.enemyManager.getActive().length < 5) {
-          this.enemyManager.spawnDrone(boss.x + Phaser.Math.Between(-64, 64), boss.y + 34, this.wave);
-        }
+        // Comets and bosses never fire projectiles or spawn attacking drones.
+        this.scheduleNextSpawn(1200);
+        return;
       } else if (this.modeId !== 'boss_rush') {
         this.enemyManager.spawnWaveEnemy(this.wave, this.modeId);
       }
@@ -237,6 +251,18 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
+    // Quick weapon switch with keys 1-5
+    if (/^[1-5]$/.test(event.key) && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      const map = { '1': 'pulse', '2': 'triple', '3': 'rapid', '4': 'plasma', '5': 'missile' };
+      const chosen = map[event.key];
+      if (this.weapons.switchWeapon(chosen)) {
+        NS_AUDIO.uiClick();
+        this.updateWeaponHud();
+        this.showBanner(this.weapons.getActiveDef().name, chosen === 'plasma' || chosen === 'missile' ? NS_CONFIG.COLORS.PURPLE : NS_CONFIG.COLORS.ACCENT, 650);
+      }
+      return;
+    }
+
     if (event.ctrlKey || event.altKey || event.metaKey || event.key.length !== 1) return;
     this.processTypingChar(event.key);
   }
@@ -279,28 +305,36 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Valid hit!
+    // Valid hit -> fire real physical projectile!
     const enemy = result.enemy;
     this.scoring.recordKeystroke(true);
-    enemy.knockY = Math.max(-14, enemy.knockY - (enemy.isBoss ? 3.2 : 8));
-    enemy.hitFlash = 1;
-
     this.enemyManager.updateLabel(enemy, true);
-    this.fireLaser(enemy, this.powerups.isRapidFire());
+    this.fireProjectile(enemy, result.completed);
     this.updateCombo();
-    NS_AUDIO.laser(this.scoring.combo);
+    this.updateWeaponHud();
 
     if (result.completed) {
-      this.handleWordComplete(enemy, result.isPerfect);
+      // Do NOT destroy immediately: mark completed & release lock so player can keep typing
+      // while the final projectile physically flies to and impacts the comet.
+      enemy.completed = true;
+      enemy.pendingIsPerfect = result.isPerfect;
+      this.typing.clearTarget();
+      this.reticle.setVisible(false);
     }
   }
 
   handleWordComplete(enemy, isPerfect) {
+    // Guard against duplicate destruction / duplicate scoring.
+    if (!enemy || !enemy.active || enemy.destroyed) return;
+
     this.scoring.wordsCompleted++;
-    this.typing.clearTarget();
-    this.reticle.setVisible(false);
+    if (this.typing.getTarget() === enemy) {
+      this.typing.clearTarget();
+      this.reticle.setVisible(false);
+    }
 
     if (enemy.isPowerup) {
+      enemy.destroyed = true;
       this.activatePowerup(enemy);
       this.enemyManager.remove(enemy);
       return;
@@ -321,6 +355,8 @@ class GameScene extends Phaser.Scene {
     if (enemy.hp > 1) {
       enemy.hp--;
       enemy.progress = 0;
+      enemy.completed = false;
+      enemy.pendingIsPerfect = false;
       enemy.hadMistake = false;
       enemy.word = this.wordManager.pickWord(enemy.isBoss ? 'boss' : enemy.type, this.wave, this.enemyManager.getActive());
       enemy.y = Math.max(enemy.isBoss ? 78 : 40, enemy.y - (enemy.isBoss ? 36 : 24));
@@ -334,7 +370,8 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
-    // Fully destroyed
+    // Fully destroyed (mark destroyed immediately so it can only explode once).
+    enemy.destroyed = true;
     this.scoring.enemiesDestroyed++;
     if (enemy.isBoss) {
       this.scoring.bossesDefeated++;
@@ -398,7 +435,13 @@ class GameScene extends Phaser.Scene {
     this.spawnRing(enemy.x, enemy.y, 12, 96, 360, C.ACCENT_HEX, 0.85);
     this.showBanner(res.label, C.ACCENT, 950);
 
-    if (res.type === 'shield' && res.bonus) {
+    if (res.type === 'rapid') {
+      this.weapons.grantTempUpgrade('rapid', NS_CONFIG.POWERUPS.RAPID_DURATION_MS);
+      this.updateWeaponHud();
+    } else if (res.type === 'weapon' && res.weaponId) {
+      this.weapons.grantTempUpgrade(res.weaponId, 11000);
+      this.updateWeaponHud();
+    } else if (res.type === 'shield' && res.bonus) {
       this.scoring.addPoints(NS_CONFIG.POWERUPS.BONUS_FULL_LIFE);
       this.scoreText.setText(`SCORE  ${this.scoring.score.toLocaleString()}`);
     } else if (res.type === 'emp') {
@@ -427,37 +470,82 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  fireLaser(enemy, rapidBoost) {
-    const C = NS_CONFIG.COLORS;
+  fireProjectile(enemy, isFinisher) {
     const dx = enemy.x - this.playerX;
     const dy = enemy.y - this.playerY;
     this.playerAngle = Math.atan2(dy, dx) + Math.PI / 2;
-    this.playerRecoil = 6;
+    const def = this.weapons.getActiveDef();
+    this.playerRecoil = def.id === 'plasma' ? 9 : def.id === 'missile' ? 7 : 5;
     this.playerTargetX = Phaser.Math.Clamp(this.scale.width / 2 + (enemy.x - this.scale.width / 2) * 0.14, 120, this.scale.width - 120);
 
-    const sx = this.playerX + Math.sin(this.playerAngle) * 25;
-    const sy = this.playerY - Math.cos(this.playerAngle) * 25;
+    const sx = this.playerX + Math.sin(this.playerAngle) * 26;
+    const sy = this.playerY - Math.cos(this.playerAngle) * 26;
 
-    this.playerRig.muzzle.setAlpha(0.95).setScale(rapidBoost ? 1.45 : 1.1);
-    this.tweens.add({ targets: this.playerRig.muzzle, alpha: 0, scale: 0.4, duration: 85 });
+    // Subtle muzzle flash tinted to active weapon
+    this.playerRig.muzzle.setFillStyle(def.colorHex, 0.95);
+    this.playerRig.muzzle.setAlpha(0.95).setScale(def.id === 'plasma' ? 1.65 : 1.15);
+    this.tweens.add({ targets: this.playerRig.muzzle, alpha: 0, scale: 0.35, duration: 95 });
 
-    const beam = this.add.graphics().setDepth(9);
-    beam.lineStyle(rapidBoost ? 4.4 : 3.2, C.ACCENT_HEX, rapidBoost ? 0.58 : 0.42);
-    beam.beginPath();
-    beam.moveTo(sx, sy);
-    beam.lineTo(enemy.x, enemy.y);
-    beam.strokePath();
+    // Launch real physical bullet object(s)
+    this.weapons.fire(sx, sy, this.playerAngle, enemy, isFinisher, this.scoring.combo);
+  }
 
-    beam.lineStyle(1.3, C.WHITE_HEX, 0.94);
-    beam.beginPath();
-    beam.moveTo(sx, sy);
-    beam.lineTo(enemy.x, enemy.y);
-    beam.strokePath();
+  handleProjectileImpact(projectile, enemy, isFinisherHit = false) {
+    if (!enemy || !enemy.active || enemy.destroyed) return;
+    const heavy = projectile.weaponId === 'plasma' || projectile.weaponId === 'missile';
+    enemy.hitFlash = 1;
+    enemy.knockY = Math.max(-16, enemy.knockY - (enemy.isBoss ? (heavy ? 5 : 2.5) : (heavy ? 12 : 7)));
 
-    this.tweens.add({ targets: beam, alpha: 0, duration: 115, onComplete: () => beam.destroy() });
+    // Subtle impact burst & spark particles
+    const impactR = heavy ? 8 : 4;
+    const impact = this.add.circle(projectile.x, projectile.y, impactR, projectile.colorHex, 0.88).setDepth(12);
+    this.tweens.add({ targets: impact, scale: heavy ? 2.5 : 2.0, alpha: 0, duration: heavy ? 200 : 130, onComplete: () => impact.destroy() });
 
-    const impact = this.add.circle(enemy.x, enemy.y, 4, C.ACCENT_HEX, 0.9).setDepth(12);
-    this.tweens.add({ targets: impact, scale: 2.2, alpha: 0, duration: 130, onComplete: () => impact.destroy() });
+    const sparkCount = this.settings.quality === 'low' ? 2 : (heavy ? 6 : 3);
+    for (let i = 0; i < sparkCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = Phaser.Math.Between(10, heavy ? 32 : 20);
+      const spark = this.add.rectangle(projectile.x, projectile.y, heavy ? 5 : 3, 1.5, projectile.colorHex, 0.9)
+        .setRotation(a).setDepth(12);
+      this.tweens.add({
+        targets: spark,
+        x: projectile.x + Math.cos(a) * d,
+        y: projectile.y + Math.sin(a) * d,
+        alpha: 0,
+        duration: 160,
+        ease: 'Cubic.easeOut',
+        onComplete: () => spark.destroy()
+      });
+    }
+
+    // Only trigger word-completion explosion & scoring once the ACTUAL final projectile hits!
+    if (isFinisherHit && enemy.completed && !enemy.destroyed) {
+      this.handleWordComplete(enemy, enemy.pendingIsPerfect);
+      return;
+    }
+
+    // Bonus splash/spread chip damage credit when stray bullets hit another enemy
+    if (projectile.targetId !== enemy.id && !enemy.isPowerup) {
+      const chip = Math.max(2, Math.round(projectile.damage * 4));
+      this.scoring.addPoints(chip);
+      this.scoreText.setText(`SCORE  ${this.scoring.score.toLocaleString()}`);
+    }
+
+    NS_AUDIO.impact(heavy);
+  }
+
+  updateWeaponHud() {
+    if (!this.weaponNameText || !this.weapons) return;
+    const def = this.weapons.getActiveDef();
+    const isPurple = def.id === 'plasma' || def.id === 'missile';
+    this.weaponNameText.setText(`[${def.key}] ${def.name}`).setColor(isPurple ? NS_CONFIG.COLORS.PURPLE : NS_CONFIG.COLORS.ACCENT);
+
+    const tempStr = this.weapons.tempWeaponMs > 0 ? `  ·  UPGRADE ${(this.weapons.tempWeaponMs / 1000).toFixed(1)}s` : '';
+    this.weaponAmmoText.setText(`AMMO: ${this.weapons.getAmmoText()}  ·  DMG ${def.damage}${tempStr}`);
+
+    const cdPct = 1 - this.weapons.getCooldownPct();
+    this.weaponCdFill.setDisplaySize(Math.max(0.01, 72 * cdPct), 3);
+    this.weaponCdFill.setFillStyle(def.colorHex, 0.92);
   }
 
   spawnRing(x, y, startR, endR, duration, color, alpha) {
@@ -542,6 +630,7 @@ class GameScene extends Phaser.Scene {
   }
 
   handleBreach(enemy) {
+    if (enemy.destroyed || enemy.completed) return;
     if (enemy.isPowerup) {
       this.enemyManager.remove(enemy);
       return;
@@ -596,6 +685,7 @@ class GameScene extends Phaser.Scene {
     this.survivalMs += dtMs;
     this.scoring.tick(dtMs);
     this.powerups.tick(dtMs);
+    this.weapons.tick(dtMs);
 
     // Timed modes countdown
     if (this.mode.timeLimitSec > 0) {
@@ -609,10 +699,11 @@ class GameScene extends Phaser.Scene {
     }
 
     this.hudTimer += dtMs;
-    if (this.hudTimer >= 220) {
+    if (this.hudTimer >= 120) {
       this.hudTimer = 0;
       this.updateMetricsDisplay();
       this.buffText.setText(this.powerups.getHudSummary());
+      this.updateWeaponHud();
     }
 
     // Player ship rig animation
@@ -643,6 +734,11 @@ class GameScene extends Phaser.Scene {
     // Enemies update
     this.enemyManager.updateAll(dt, this.powerups.getSpeedFactor(), this.wave, locked, (e) => {
       if (!this.finished) this.handleBreach(e);
+    });
+
+    // Real physical projectiles update & swept collision detection
+    this.weapons.update(dt, this.enemyManager.getActive(), (p, hitEnemy, isFinisherHit) => {
+      this.handleProjectileImpact(p, hitEnemy, isFinisherHit);
     });
 
     // Reticle tracking

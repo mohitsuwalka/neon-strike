@@ -78,9 +78,31 @@ const NS_AUDIO = {
   },
 
   laser(combo = 0) {
-    const pitchBoost = Math.min(combo, 30) * 6;
-    this.playTone(620 + pitchBoost, 190, 0.075, 'triangle', 0.16);
-    this.playTone(1240 + pitchBoost, 520, 0.045, 'sine', 0.07);
+    this.weaponFire('pulse', combo);
+  },
+
+  weaponFire(weaponId = 'pulse', combo = 0) {
+    const pitchBoost = Math.min(combo, 30) * 5;
+    if (weaponId === 'triple') {
+      this.playTone(540 + pitchBoost, 220, 0.085, 'triangle', 0.14);
+      this.playTone(720 + pitchBoost, 310, 0.06, 'sine', 0.09);
+    } else if (weaponId === 'rapid') {
+      this.playTone(840 + pitchBoost, 360, 0.048, 'square', 0.08);
+    } else if (weaponId === 'plasma') {
+      this.playTone(260 + pitchBoost * 0.5, 85, 0.18, 'sawtooth', 0.17);
+      this.playTone(520, 170, 0.14, 'sine', 0.11);
+    } else if (weaponId === 'missile') {
+      this.playNoise(0.14, 0.16, 1400);
+      this.playTone(320, 140, 0.16, 'triangle', 0.13);
+    } else {
+      // Pulse Blaster (default)
+      this.playTone(620 + pitchBoost, 210, 0.075, 'triangle', 0.15);
+      this.playTone(1180 + pitchBoost, 520, 0.04, 'sine', 0.06);
+    }
+  },
+
+  impact(heavy = false) {
+    this.playTone(heavy ? 180 : 340, heavy ? 70 : 140, heavy ? 0.09 : 0.045, 'triangle', heavy ? 0.1 : 0.055);
   },
 
   critical() {

@@ -4,8 +4,11 @@ const NS_STORAGE = {
       version: 2,
       xp: 0,
       level: 1,
+      coins: 120,
       selectedShip: 'vanguard',
       unlockedShips: ['vanguard'],
+      selectedWeapon: 'pulse',
+      unlockedWeapons: ['pulse'],
       achievements: [],
       highScores: {}, // modeId -> [{ id, score, wave, wpm, accuracy, maxCombo, words, survivalSec, date }]
       stats: {
@@ -41,6 +44,9 @@ const NS_STORAGE = {
             settings: { ...def.settings, ...(parsed.settings || {}) },
             highScores: parsed.highScores && typeof parsed.highScores === 'object' ? parsed.highScores : {},
             unlockedShips: Array.isArray(parsed.unlockedShips) && parsed.unlockedShips.length ? parsed.unlockedShips : ['vanguard'],
+            unlockedWeapons: Array.isArray(parsed.unlockedWeapons) && parsed.unlockedWeapons.length ? parsed.unlockedWeapons : ['pulse'],
+            selectedWeapon: parsed.selectedWeapon && NS_CONFIG.WEAPONS[parsed.selectedWeapon] ? parsed.selectedWeapon : 'pulse',
+            coins: typeof parsed.coins === 'number' && parsed.coins >= 0 ? Math.round(parsed.coins) : 0,
             achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
             history: Array.isArray(parsed.history) ? parsed.history : [],
             dailyCompleted: parsed.dailyCompleted && typeof parsed.dailyCompleted === 'object' ? parsed.dailyCompleted : {}
@@ -95,6 +101,27 @@ const NS_STORAGE = {
     data.selectedShip = shipId;
     this.save(data);
     return true;
+  },
+
+  selectWeapon(weaponId) {
+    const data = this.load();
+    if (!data.unlockedWeapons.includes(weaponId)) return false;
+    data.selectedWeapon = weaponId;
+    this.save(data);
+    return true;
+  },
+
+  unlockWeapon(weaponId) {
+    const def = NS_CONFIG.WEAPONS[weaponId];
+    if (!def) return { ok: false, reason: 'invalid' };
+    const data = this.load();
+    if (data.unlockedWeapons.includes(weaponId)) return { ok: true, already: true };
+    if (data.coins < def.cost) return { ok: false, reason: 'coins' };
+    data.coins -= def.cost;
+    data.unlockedWeapons.push(weaponId);
+    data.selectedWeapon = weaponId;
+    this.save(data);
+    return { ok: true, coins: data.coins };
   },
 
   getTopScores(modeId = 'classic') {
@@ -181,7 +208,12 @@ const NS_STORAGE = {
       dailyBonusXp = 150;
     }
 
-    // XP & Level progression
+    // XP, Coins & Level progression
+    const coinsEarned = Math.max(10, Math.round(
+      record.enemies * 6 + record.bosses * 45 + record.criticals * 4 + (dailyBonusXp > 0 ? 60 : 0)
+    ));
+    data.coins = (data.coins || 0) + coinsEarned;
+
     const xpGained = Math.max(15, Math.round(
       record.score / 22 + record.words * 4 + record.bosses * 50 + record.criticals * 6 + dailyBonusXp
     ));
@@ -229,6 +261,8 @@ const NS_STORAGE = {
       isNewModeBest,
       isNewOverallBest,
       xpGained,
+      coinsEarned,
+      totalCoins: data.coins,
       level: data.level,
       xp: data.xp,
       xpNeeded: this.xpForLevel(data.level),

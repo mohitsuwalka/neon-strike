@@ -182,148 +182,127 @@ const NS_SHIPS = {
     const g = scene.add.graphics();
     const C = NS_CONFIG.COLORS;
 
+    // Helper: draw an irregular rocky polygon with subtle craters & highlight ridge
+    const drawRock = (points, fillHex, strokeHex, strokeAlpha = 0.88, strokeW = 1.6, craters = []) => {
+      g.fillStyle(fillHex, 1);
+      g.lineStyle(strokeW, strokeHex, strokeAlpha);
+      g.beginPath();
+      points.forEach(([px, py], i) => (i === 0 ? g.moveTo(px, py) : g.lineTo(px, py)));
+      g.closePath();
+      g.fillPath();
+      g.strokePath();
+
+      // Subtle surface craters / fracture details
+      for (const [cx, cy, r, cHex] of craters) {
+        g.fillStyle(cHex, 0.55);
+        g.fillCircle(cx, cy, r);
+        g.lineStyle(0.9, strokeHex, 0.28);
+        g.strokeCircle(cx, cy, r);
+      }
+    };
+
+    // Helper: draw a soft upward-trailing comet tail (since comets fall downward)
+    const drawCometTail = (colorHex, width, length, alpha = 0.26) => {
+      g.fillStyle(colorHex, alpha * 0.45);
+      g.fillTriangle(-width * 0.9, 0, width * 0.9, 0, 0, -length);
+      g.fillStyle(colorHex, alpha * 0.85);
+      g.fillTriangle(-width * 0.45, 2, width * 0.45, 2, 0, -length * 0.68);
+    };
+
     if (type === 'scout') {
-      // Small fast arrow dart
-      g.fillStyle(0x131720, 1);
-      g.lineStyle(1.5, 0xcfd5df, 0.9);
-      g.beginPath();
-      g.moveTo(0, 14);
-      g.lineTo(-11, -10);
-      g.lineTo(0, -5);
-      g.lineTo(11, -10);
-      g.closePath();
-      g.fillPath();
-      g.strokePath();
-      g.fillStyle(C.GREY_HEX, 0.85);
-      g.fillCircle(0, -1, 2);
+      // Small fast icy-blue comet
+      drawCometTail(C.ACCENT_HEX, 10, 42, 0.34);
+      drawRock(
+        [[-10, -6], [-3, -12], [9, -8], [13, 3], [5, 12], [-7, 10], [-12, 2]],
+        0x1d2633,
+        0x9cc8e6,
+        0.92,
+        1.5,
+        [[-2, 1, 2.5, 0x0f141d], [4, -4, 1.8, 0x0f141d]]
+      );
     } else if (type === 'fighter') {
-      // Standard twin-wing fighter
-      g.fillStyle(0x151922, 1);
-      g.lineStyle(1.6, C.WHITE_HEX, 0.92);
-      g.beginPath();
-      g.moveTo(0, 17);
-      g.lineTo(-7, 4);
-      g.lineTo(-19, -4);
-      g.lineTo(-13, -13);
-      g.lineTo(-4, -8);
-      g.lineTo(0, -12);
-      g.lineTo(4, -8);
-      g.lineTo(13, -13);
-      g.lineTo(19, -4);
-      g.lineTo(7, 4);
-      g.closePath();
-      g.fillPath();
-      g.strokePath();
-      g.fillStyle(C.ACCENT_HEX, 0.85);
-      g.fillTriangle(0, 8, -3, -2, 3, -2);
+      // Medium rocky slate asteroid
+      drawRock(
+        [[-16, -9], [-6, -18], [8, -16], [19, -6], [17, 9], [7, 18], [-8, 16], [-19, 5]],
+        0x22252e,
+        0xa7aebc,
+        0.9,
+        1.6,
+        [[-5, -4, 4, 0x13161c], [7, 5, 3, 0x13161c], [3, -10, 2, 0x13161c]]
+      );
     } else if (type === 'tank') {
-      // Slow armored hex cruiser (multi-HP)
-      g.fillStyle(0x151a24, 1);
-      g.lineStyle(2.2, C.WHITE_HEX, 0.96);
+      // Large heavy iron-bronze asteroid (multi-HP)
+      drawRock(
+        [[-22, -13], [-10, -24], [8, -23], [22, -14], [27, 2], [20, 18], [4, 24], [-14, 21], [-26, 8]],
+        0x262321,
+        0xc4b099,
+        0.92,
+        2.1,
+        [[-8, -5, 5.5, 0x141211], [9, 6, 4.5, 0x141211], [6, -12, 3, 0x141211], [-6, 11, 2.8, 0x141211]]
+      );
+      g.lineStyle(1, 0xd4a872, 0.38);
       g.beginPath();
-      g.moveTo(0, 22);
-      g.lineTo(-18, 13);
-      g.lineTo(-26, -3);
-      g.lineTo(-16, -18);
-      g.lineTo(16, -18);
-      g.lineTo(26, -3);
-      g.lineTo(18, 13);
-      g.closePath();
-      g.fillPath();
+      g.moveTo(-12, -2);
+      g.lineTo(2, 4);
+      g.lineTo(14, -4);
       g.strokePath();
-      g.lineStyle(1.2, C.GREY_HEX, 0.75);
-      g.strokeRect(-12, -9, 24, 15);
-      g.fillStyle(C.ACCENT_HEX, 0.75);
-      g.fillRect(-6, -3, 12, 4);
     } else if (type === 'stealth') {
-      // Sleek angular stealth silhouette (subtle dashed feel)
-      g.fillStyle(0x10141d, 0.85);
-      g.lineStyle(1.4, C.ACCENT_HEX, 0.72);
-      g.beginPath();
-      g.moveTo(0, 15);
-      g.lineTo(-20, -2);
-      g.lineTo(-8, -11);
-      g.lineTo(0, -6);
-      g.lineTo(8, -11);
-      g.lineTo(20, -2);
-      g.closePath();
-      g.fillPath();
-      g.strokePath();
-      g.fillStyle(C.ACCENT_HEX, 0.55);
-      g.fillCircle(0, 0, 2.5);
+      // Medium dark obsidian comet with subtle purple shimmer tail
+      drawCometTail(C.PURPLE_HEX, 12, 48, 0.3);
+      drawRock(
+        [[-14, -8], [-2, -15], [13, -10], [18, 2], [10, 13], [-6, 14], [-17, 4]],
+        0x191826,
+        C.PURPLE_HEX,
+        0.78,
+        1.5,
+        [[-3, -2, 3.2, 0x0e0d16], [6, 5, 2.2, 0x0e0d16]]
+      );
     } else if (type === 'bomber') {
-      // Broad wing bomber with payload pods
-      g.fillStyle(0x18171c, 1);
-      g.lineStyle(1.7, C.WARN_HEX, 0.9);
-      g.beginPath();
-      g.moveTo(0, 16);
-      g.lineTo(-10, 8);
-      g.lineTo(-24, 8);
-      g.lineTo(-26, -6);
-      g.lineTo(-12, -13);
-      g.lineTo(12, -13);
-      g.lineTo(26, -6);
-      g.lineTo(24, 8);
-      g.lineTo(10, 8);
-      g.closePath();
-      g.fillPath();
-      g.strokePath();
-      g.fillStyle(C.WARN_HEX, 0.85);
-      g.fillCircle(-17, 1, 3);
-      g.fillCircle(17, 1, 3);
-      g.fillCircle(0, -2, 3);
+      // Large molten ember comet (warm muted amber tail)
+      drawCometTail(C.WARN_HEX, 16, 58, 0.32);
+      drawRock(
+        [[-20, -10], [-9, -20], [10, -19], [22, -8], [21, 9], [9, 20], [-8, 18], [-22, 6]],
+        0x241d19,
+        C.WARN_HEX,
+        0.9,
+        1.8,
+        [[-6, -3, 4.5, 0x140f0c], [8, 4, 3.5, 0x140f0c]]
+      );
+      g.fillStyle(C.WARN_HEX, 0.45);
+      g.fillCircle(-3, 5, 2.4);
+      g.fillCircle(6, -6, 1.9);
     } else if (type === 'boss') {
-      // Large dreadnought boss
-      g.fillStyle(0x10141c, 1);
-      g.lineStyle(2.2, C.WHITE_HEX, 0.96);
+      // Colossal super-comet / planetoid boss
+      drawCometTail(C.PURPLE_HEX, 46, 130, 0.22);
+      drawCometTail(C.ACCENT_HEX, 28, 96, 0.24);
+      drawRock(
+        [[-46, -24], [-22, -46], [18, -48], [48, -28], [60, 0], [50, 30], [22, 46], [-18, 48], [-48, 32], [-58, 4]],
+        0x1f222d,
+        C.WHITE_HEX,
+        0.92,
+        2.3,
+        [
+          [-18, -14, 11, 0x11131a],
+          [19, 10, 9.5, 0x11131a],
+          [12, -22, 6.5, 0x11131a],
+          [-12, 22, 7.5, 0x11131a],
+          [2, 2, 5, 0x141926]
+        ]
+      );
+      // Subtle glowing fissures
+      g.lineStyle(1.4, C.ACCENT_HEX, 0.52);
       g.beginPath();
-      g.moveTo(0, 36);
-      g.lineTo(-24, 25);
-      g.lineTo(-58, 12);
-      g.lineTo(-72, -6);
-      g.lineTo(-52, -30);
-      g.lineTo(-20, -22);
-      g.lineTo(0, -34);
-      g.lineTo(20, -22);
-      g.lineTo(52, -30);
-      g.lineTo(72, -6);
-      g.lineTo(58, 12);
-      g.lineTo(24, 25);
-      g.closePath();
-      g.fillPath();
+      g.moveTo(-26, -2);
+      g.lineTo(-4, 6);
+      g.lineTo(18, -8);
+      g.moveTo(-4, 6);
+      g.lineTo(6, 26);
       g.strokePath();
-
-      g.lineStyle(1.2, C.GREY_HEX, 0.65);
-      g.beginPath();
-      g.moveTo(-42, -12);
-      g.lineTo(-24, 14);
-      g.lineTo(0, 20);
-      g.lineTo(24, 14);
-      g.lineTo(42, -12);
-      g.strokePath();
-
-      g.fillStyle(C.ACCENT_HEX, 0.6);
-      g.fillRect(-52, -4, 14, 3);
-      g.fillRect(38, -4, 14, 3);
-      g.lineStyle(1.6, C.ACCENT_HEX, 0.95);
-      g.strokeCircle(0, -2, 11);
-      g.fillStyle(C.ACCENT_HEX, 0.95);
-      g.fillCircle(0, -2, 4.5);
-    } else if (type === 'drone') {
-      g.fillStyle(0x16171d, 1);
-      g.lineStyle(1.4, C.WARN_HEX, 0.9);
-      g.beginPath();
-      g.moveTo(0, 9);
-      g.lineTo(-9, 0);
-      g.lineTo(0, -9);
-      g.lineTo(9, 0);
-      g.closePath();
-      g.fillPath();
-      g.strokePath();
-      g.fillStyle(C.WARN_HEX, 0.8);
-      g.fillCircle(0, 0, 2);
+      g.lineStyle(1.2, C.PURPLE_HEX, 0.45);
+      g.strokeCircle(0, 0, 26);
     } else if (type === 'powerup') {
-      g.fillStyle(0x0f1620, 1);
+      // Clean crystalline supply capsule
+      g.fillStyle(0x101824, 1);
       g.lineStyle(1.8, C.ACCENT_HEX, 0.95);
       g.beginPath();
       const r = 13;

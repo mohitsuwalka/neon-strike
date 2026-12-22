@@ -29,6 +29,8 @@ const NS_CONFIG = {
     ACCENT_HEX: 0x70c8ff,
     ACCENT_DIM: '#3B6D8C',
     ACCENT_DIM_HEX: 0x3b6d8c,
+    PURPLE: '#9B87F5',
+    PURPLE_HEX: 0x9b87f5,
     WARN: '#D4A872',
     WARN_HEX: 0xd4a872,
     DANGER: '#C97B84',
@@ -142,6 +144,79 @@ const NS_CONFIG = {
     { id: 'perfect_5', name: 'SURGICAL PRECISION', desc: 'Land 5 Critical Shots in a single run.' },
     { id: 'daily_done', name: 'DAILY PILOT', desc: 'Complete a Daily Challenge.' }
   ],
+
+  WEAPONS: {
+    pulse: {
+      id: 'pulse',
+      name: 'PULSE BLASTER',
+      short: 'PULSE',
+      key: '1',
+      desc: 'Single balanced blue bolt. Reliable speed and damage.',
+      cost: 0,
+      damage: 1,
+      speed: 780,
+      cooldownMs: 70,
+      ammo: -1, // unlimited
+      radius: 4,
+      colorHex: 0x70c8ff
+    },
+    triple: {
+      id: 'triple',
+      name: 'TRIPLE SHOT',
+      short: 'TRIPLE',
+      key: '2',
+      desc: 'Fires 3 spread bolts. Great against crowded waves.',
+      cost: 180,
+      damage: 1,
+      speed: 740,
+      cooldownMs: 110,
+      ammo: -1,
+      radius: 3.5,
+      colorHex: 0x70c8ff
+    },
+    rapid: {
+      id: 'rapid',
+      name: 'RAPID FIRE',
+      short: 'RAPID',
+      key: '3',
+      desc: 'High-velocity twin stream with lower damage per shot.',
+      cost: 280,
+      damage: 0.7,
+      speed: 960,
+      cooldownMs: 40,
+      ammo: -1,
+      radius: 3,
+      colorHex: 0xcfeaff
+    },
+    plasma: {
+      id: 'plasma',
+      name: 'PLASMA CANNON',
+      short: 'PLASMA',
+      key: '4',
+      desc: 'Heavy purple plasma orb with high impact damage.',
+      cost: 420,
+      damage: 2,
+      speed: 600,
+      cooldownMs: 170,
+      ammo: -1,
+      radius: 8,
+      colorHex: 0x9b87f5
+    },
+    missile: {
+      id: 'missile',
+      name: 'HOMING MISSILES',
+      short: 'MISSILE',
+      key: '5',
+      desc: 'Guided missiles that lock onto targets. Limited ammo.',
+      cost: 550,
+      damage: 3,
+      speed: 520,
+      cooldownMs: 190,
+      ammo: 18,
+      radius: 6,
+      colorHex: 0x9b87f5
+    }
+  },
 
   DEFAULT_SETTINGS: {
     muted: false,

@@ -24,6 +24,8 @@ class TypingSystem {
   pickBestCandidate(letter, enemies, playerX) {
     const candidates = enemies.filter(e =>
       e.active &&
+      !e.completed &&
+      !e.destroyed &&
       e.progress < e.word.length &&
       e.word[e.progress].toLowerCase() === letter
     );
