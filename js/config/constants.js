@@ -127,6 +127,40 @@ const NS_CONFIG = {
     veteran: { id: 'veteran', label: 'VETERAN', speedMult: 1.25, spawnMult: 0.82, scoreMult: 1.25 }
   },
 
+  // Centralized enemy speed and spawn pacing (single source of truth).
+  PACING: {
+    baseSpeed: {
+      scout: 48,
+      fighter: 39,
+      tank: 24,
+      stealth: 38,
+      bomber: 30,
+      drone: 44,
+      powerup: 42,
+      boss: 13
+    },
+    maxSpeed: {
+      scout: 120,
+      fighter: 102,
+      tank: 62,
+      stealth: 96,
+      bomber: 74,
+      drone: 96,
+      powerup: 42,
+      boss: 20
+    },
+    // Smooth curve: gentle Waves 1-3, steady ramp from Wave 4 onward.
+    waveSpeedMult: [0.55, 0.66, 0.78, 0.90, 1.02, 1.14],
+    waveSpeedStepAfter: 0.09,
+    maxWaveSpeedMult: 1.85,
+
+    waveSpawnDelayMs: [3400, 3050, 2700, 2350, 2050, 1800],
+    waveSpawnStepAfterMs: 140,
+    minSpawnDelayMs: 920,
+    bossSpawnCheckMs: 2600,
+    initialSpawnDelayMs: 1100
+  },
+
   SHIPS: [
     { id: 'vanguard', name: 'VANGUARD', desc: 'Balanced interceptor frame.', unlockLevel: 1, unlockText: 'Unlocked by default' },
     { id: 'valkyrie', name: 'VALKYRIE', desc: 'Swept twin-wing striker.', unlockLevel: 3, unlockText: 'Reach Level 3' },

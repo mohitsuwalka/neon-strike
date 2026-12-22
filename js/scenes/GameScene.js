@@ -66,7 +66,7 @@ class GameScene extends Phaser.Scene {
     if (this.modeId === 'boss_rush') {
       this.time.delayedCall(450, () => { if (!this.finished) this.spawnBoss(); });
     } else {
-      this.scheduleNextSpawn(650);
+      this.scheduleNextSpawn(NS_CONFIG.PACING.initialSpawnDelayMs);
       this.enemyManager.spawnWaveEnemy(this.wave, this.modeId);
       this.showBanner(`${this.mode.name}`, C.WHITE, 900);
     }
@@ -160,9 +160,14 @@ class GameScene extends Phaser.Scene {
   }
 
   getSpawnDelay() {
+    const P = NS_CONFIG.PACING;
     const diff = NS_CONFIG.DIFFICULTIES[this.settings.difficulty] || NS_CONFIG.DIFFICULTIES.standard;
-    if (this.bossActive) return 2600 * diff.spawnMult;
-    const base = Math.max(880, 2050 - (this.wave - 1) * 140);
+    if (this.bossActive) return P.bossSpawnCheckMs * diff.spawnMult;
+
+    const wIdx = Math.max(0, this.wave - 1);
+    const base = wIdx < P.waveSpawnDelayMs.length
+      ? P.waveSpawnDelayMs[wIdx]
+      : Math.max(P.minSpawnDelayMs, P.waveSpawnDelayMs[P.waveSpawnDelayMs.length - 1] - (wIdx - P.waveSpawnDelayMs.length + 1) * P.waveSpawnStepAfterMs);
     return base * diff.spawnMult;
   }
 

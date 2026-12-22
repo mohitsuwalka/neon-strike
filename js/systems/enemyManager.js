@@ -19,18 +19,18 @@ class EnemyManager {
   }
 
   getBaseSpeed(type, wave) {
-    const waveBonus = (wave - 1) * 5.8;
-    const raw = {
-      scout: Math.min(126, 52 + waveBonus),
-      fighter: Math.min(108, 40 + waveBonus * 0.9),
-      tank: Math.min(64, 24 + waveBonus * 0.5),
-      stealth: Math.min(102, 42 + waveBonus * 0.75),
-      bomber: Math.min(78, 32 + waveBonus * 0.55),
-      drone: Math.min(108, 56 + waveBonus * 0.5),
-      powerup: 46,
-      boss: 13
-    }[type] || 40;
-    return raw * (type === 'powerup' ? 1 : this.difficulty.speedMult);
+    const P = NS_CONFIG.PACING;
+    const base = P.baseSpeed[type] ?? 39;
+    if (type === 'powerup') return base;
+
+    const wIdx = Math.max(0, wave - 1);
+    const waveMult = wIdx < P.waveSpeedMult.length
+      ? P.waveSpeedMult[wIdx]
+      : Math.min(P.maxWaveSpeedMult, P.waveSpeedMult[P.waveSpeedMult.length - 1] + (wIdx - P.waveSpeedMult.length + 1) * P.waveSpeedStepAfter);
+
+    const cap = P.maxSpeed[type] ?? 102;
+    const speed = Math.min(cap, base * waveMult);
+    return speed * this.difficulty.speedMult;
   }
 
   findSpawnX(minPadding) {
