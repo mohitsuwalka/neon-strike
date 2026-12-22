@@ -293,27 +293,40 @@ class WeaponSystem {
       }
 
       p.life += dt;
-      if (p.life >= p.maxLife || p.x < -40 || p.x > width + 40 || p.y < -40 || p.y > height + 40) {
+      // Finisher projectiles must NOT expire while their exact target comet is still active.
+      if (p.isFinisher && p.targetId !== null) {
+        const aliveTarget = (p.target && p.target.active && !p.target.destroyed && p.target.id === p.targetId)
+          ? p.target
+          : enemies.find(e => e.active && !e.destroyed && e.id === p.targetId);
+        if (!aliveTarget) {
+          this.destroyProjectile(p);
+          this.projectiles.splice(i, 1);
+          continue;
+        }
+        p.target = aliveTarget;
+      } else if (p.life >= p.maxLife || p.x < -40 || p.x > width + 40 || p.y < -40 || p.y > height + 40) {
         this.destroyProjectile(p);
         this.projectiles.splice(i, 1);
         continue;
       }
 
-      // Homing missile steering toward active target (or nearest enemy if target gone)
+      // Homing missile steering
       if (p.isHoming) {
-        if (!p.target || !p.target.active) {
+        if (!p.isFinisher && (!p.target || !p.target.active || p.target.destroyed)) {
           let best = null;
           let bestD = Infinity;
           for (const e of enemies) {
-            if (!e.active) continue;
+            if (!e.active || e.destroyed) continue;
             const d = (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y);
             if (d < bestD) { bestD = d; best = e; }
           }
           p.target = best;
+          p.targetId = best ? best.id : null;
         }
-        if (p.target && p.target.active) {
+        if (p.target && p.target.active && !p.target.destroyed) {
           const desired = Math.atan2(p.target.y - p.y, p.target.x - p.x);
-          p.angle = Phaser.Math.Angle.RotateTo(p.angle, desired, dt * 8.5);
+          const turnRate = p.isFinisher ? 20 : 8.5;
+          p.angle = Phaser.Math.Angle.RotateTo(p.angle, desired, dt * turnRate);
           p.vx = Math.cos(p.angle) * p.speed;
           p.vy = Math.sin(p.angle) * p.speed;
         }

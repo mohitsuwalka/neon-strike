@@ -1,67 +1,55 @@
-# 🚀 NEON STRIKE
+# NEON STRIKE
 
-### A Typing-Powered Space Defence Game
+### A Typing-Powered Comet Defence Game
 
-**NEON STRIKE** is a browser-based typing shooter where your keyboard becomes your weapon. Type enemy words accurately to lock on, fire lasers, destroy incoming spaceships, and defend your galaxy.
+**NEON STRIKE** is a minimal, dark-themed browser typing shooter built with Phaser 3 and vanilla JavaScript. Type incoming comet and asteroid words to lock on, fire physical projectiles from your spaceship, and defend your perimeter across multiple modes.
 
-<p align="center">
-
-🎮 **[PLAY NEON STRIKE](https://mohitsuwalka.github.io/neon-strike/)**
-
-</p>
+**[PLAY NEON STRIKE](https://mohitsuwalka.github.io/neon-strike/)**
 
 ---
 
-## ✨ Features
+## Features
 
-- 🚀 Interactive space shooter gameplay.
-- ⌨️ Real-time typing-based enemy targeting.
-- 👾 Multiple enemy types and boss battles.
-- ⚡ Power-ups: EMP, Slow, Heal and Score Boost.
-- 🔥 Combo multipliers and progressive difficulty.
-- 📊 Live Words Per Minute (WPM) and accuracy tracking.
-- 🏆 High-score tracking with local storage.
-- 🌌 Animated starfield and space effects.
-- 🎯 Multiple game modes and daily challenges.
-- 🔊 Sound controls and responsive gameplay.
+- **Physical Projectile Combat:** Every correctly typed letter fires a real moving projectile upward from your spaceship with velocity, tracking, swept segment-circle collision detection, and impact sparks. Comets only explode **after** the final projectile physically collides with them.
+- **Comets & Asteroids:** Incoming hazards never fire bullets. Varieties include:
+  - **Ice Comet** — Small, fast blue comet with glowing tail.
+  - **Asteroid** — Medium tumbling slate rock.
+  - **Iron Boulder** — Heavy multi-stage asteroid with HP bar above its word.
+  - **Shadow Comet** — Dark obsidian comet that phases its word until locked.
+  - **Ember Comet** — Large glowing amber comet.
+  - **Super-Comet (Boss)** — Colossal multi-stage planetoid boss with dual tails and craters.
+- **Five Unlockable Weapons** (switch in-game with `1`–`5`):
+  - **Pulse Blaster** (`1`) — Default single balanced blue bolt.
+  - **Triple Shot** (`2`) — Three spread projectiles with chip damage to neighbors.
+  - **Rapid Fire** (`3`) — Fast alternating twin-barrel darts.
+  - **Plasma Cannon** (`4`) — Heavy purple plasma orb with high damage.
+  - **Homing Missiles** (`5`) — Guided missiles with limited ammo (refillable via drops).
+- **Smart Shuffle-Bag Word System:** 2,049 unique lowercase English words organized into Easy (3–5), Medium (6–8), Hard (9–12), and Expert (13+). Every word is used once per bag before reshuffling, with zero duplicate active words and no back-to-back cycle repeats.
+- **Power-Ups & Weapon Upgrades:** Type drifting capsules to activate `slow`, `emp`, `shield`, `rapid`, `triple`, `plasma`, and `rocket`.
+- **7 Game Modes:** Classic, Time Attack 60, Time Attack 120, Endless, Precision, Boss Rush, and seeded Daily Challenge.
+- **Progression & Stats:** XP, Levels, Coins (for weapon unlocks), 4 unlockable spaceships, 8 achievements, WPM/accuracy tracking, SVG history charts, and persistent `localStorage` saves.
+- **Procedural Audio & Mobile Support:** Distinct Web Audio sound per weapon, explosions, subtle ambient music, mute/volume sliders, and responsive mobile `KEYS` input.
 
-## 🎮 How to Play
-
-1. Open the game using the Play link above.
-2. Click **Play Game**.
-3. Look at the words displayed on enemy spaceships.
-4. Type the matching letters on your keyboard.
-5. Destroy enemies before they reach your defence zone.
-6. Build combos, earn points and survive increasingly difficult waves!
-
-## ⌨️ Controls
+## Controls
 
 | Key | Action |
 |---|---|
-| A–Z | Type words and attack enemies |
-| Tab / Backspace | Clear current target |
-| Enter | Start or restart |
-| Escape | Return to menu |
+| `A`–`Z` | Type words and fire projectiles upward |
+| `1`–`5` | Switch unlocked weapons |
+| `Tab` / `Backspace` | Clear current locked target |
+| `Enter` | Start from menu or restart after game over |
+| `Escape` | Pause / resume (or return to menu) |
 
-## 🛠️ Technologies Used
-
-- HTML5
-- CSS3
-- JavaScript
-- Phaser 3
-- Git and GitHub
-- GitHub Pages
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
 neon-strike/
-│
 ├── index.html
-│
+├── assets/
+│   ├── neon-strike-logo.png
+│   └── favicon.svg
 ├── css/
 │   └── style.css
-│
 └── js/
     ├── config/
     │   └── constants.js
@@ -72,43 +60,35 @@ neon-strike/
     ├── scenes/
     │   ├── GameScene.js
     │   └── MenuScene.js
-    ├── utils/
-    │   └── storage.js
+    ├── systems/
+    │   ├── audio.js
+    │   ├── enemyManager.js
+    │   ├── powerupManager.js
+    │   ├── scoring.js
+    │   ├── storage.js
+    │   ├── typingSystem.js
+    │   ├── weaponSystem.js
+    │   └── wordManager.js
+    ├── ui/
+    │   └── overlays.js
     └── main.js
 ```
 
-## 💻 Run Locally
+## Run Locally
 
 1. Clone this repository:
+   ```bash
+   git clone https://github.com/mohitsuwalka/neon-strike.git
+   ```
+2. Serve the folder with VS Code Live Server or any static HTTP server.
+3. Open `index.html` in your browser.
 
-```bash
-git clone https://github.com/mohitsuwalka/neon-strike.git
-```
+Phaser 3.90.0 is loaded from jsDelivr, so an internet connection is required when opening the game.
 
-2. Open the project folder in VS Code or Antigravity.
-
-3. Open the project using Live Server.
-
-4. Play through your browser.
-
-**Note:** Phaser 3 is loaded through jsDelivr, so an internet connection is required.
-
-## 🌐 Live Demo
+## Live Demo
 
 **[https://mohitsuwalka.github.io/neon-strike/](https://mohitsuwalka.github.io/neon-strike/)**
 
-## 👨‍💻 Developer
+## Developer
 
-**Mohit Suwalka**
-
-B.Tech Computer Science & Engineering (Data Science)
-
-GitHub: [@mohitsuwalka](https://github.com/mohitsuwalka)
-
-LinkedIn: [Mohit Suwalka](https://www.linkedin.com/in/mohit-suwalka-574216363/)
-
----
-
-⭐ If you enjoy NEON STRIKE, consider giving this repository a star!
-
-*Built with passion, code and a lot of typing.*
+**Mohit Suwalka** — [GitHub](https://github.com/mohitsuwalka) · [LinkedIn](https://www.linkedin.com/in/mohit-suwalka-574216363/)

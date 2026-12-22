@@ -455,6 +455,8 @@ class GameScene extends Phaser.Scene {
           if (t.hpBarFill) t.hpBarFill.setDisplaySize(t.hpBarWidth * (t.hp / t.maxHp), t.hpBarFill.height);
           this.spawnExplosion(t.x, t.y, 12, 1.3);
         } else {
+          if (t.destroyed) continue;
+          t.destroyed = true;
           this.scoring.addPoints(t.word.length * 8);
           this.scoring.enemiesDestroyed++;
           this.spawnExplosion(t.x, t.y, 8, 0.9);
