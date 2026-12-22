@@ -5,6 +5,8 @@ const NS_UI = {
   soundBtn: null,
   gameSoundBtn: null,
   menuSoundBar: null,
+  siteBrandBar: null,
+  gameBrandMini: null,
   gameBar: null,
   mobileInput: null,
 
@@ -17,8 +19,21 @@ const NS_UI = {
     this.soundBtn = document.getElementById('btn-global-sound');
     this.gameSoundBtn = document.getElementById('btn-game-sound');
     this.menuSoundBar = document.getElementById('menu-sound-bar');
+    this.siteBrandBar = document.getElementById('site-brand-bar');
+    this.gameBrandMini = document.getElementById('game-brand-mini');
     this.gameBar = document.getElementById('game-quick-bar');
     this.mobileInput = document.getElementById('mobile-typing-input');
+
+    const brandLink = document.getElementById('brand-home-link');
+    if (brandLink) {
+      brandLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        NS_AUDIO.uiClick();
+        if (this.activeModal && this.activeModal !== 'menu') {
+          this.showMenu();
+        }
+      });
+    }
 
     this.updateSoundButton();
 
@@ -97,12 +112,16 @@ const NS_UI = {
   showGameHudExtras() {
     this.init();
     if (this.menuSoundBar) this.menuSoundBar.style.display = 'none';
+    if (this.siteBrandBar) this.siteBrandBar.style.display = 'none';
+    if (this.gameBrandMini) this.gameBrandMini.classList.add('is-visible');
     if (this.gameBar) this.gameBar.classList.add('is-visible');
   },
 
   hideGameHudExtras() {
     this.init();
     if (this.menuSoundBar) this.menuSoundBar.style.display = 'flex';
+    if (this.siteBrandBar) this.siteBrandBar.style.display = 'flex';
+    if (this.gameBrandMini) this.gameBrandMini.classList.remove('is-visible');
     if (this.gameBar) this.gameBar.classList.remove('is-visible');
   },
 
@@ -133,9 +152,10 @@ const NS_UI = {
 
     this.render(`
       <div class="ns-menu-wrap">
+        <div class="ns-menu-logo-frame">
+          <img src="assets/neon-strike-logo.png" alt="NEON STRIKE" class="ns-menu-logo-img" />
+        </div>
         <div class="ns-brand-eyebrow">TYPING SPACE DEFENCE</div>
-        <h1 class="ns-logo">NEON STRIKE</h1>
-        <div class="ns-logo-rule"></div>
 
         <div class="ns-meta-strip">
           <span>BEST <strong>${save.stats.bestScore.toLocaleString()}</strong></span>

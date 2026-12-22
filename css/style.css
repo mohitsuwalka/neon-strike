@@ -74,12 +74,84 @@ html, body {
 .ns-menu-wrap {
   width: 100%;
   max-width: 560px;
+  max-height: 92dvh;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  transform: translateY(-28px);
+  gap: 14px;
+  padding: 12px 0;
+  transform: translateY(-10px);
+}
+
+.ns-site-brand {
+  position: fixed;
+  top: 14px;
+  left: 18px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+}
+
+.ns-brand-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  outline: none;
+}
+
+.ns-header-logo {
+  display: block;
+  width: clamp(92px, 11vw, 136px);
+  height: auto;
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(37, 40, 50, 0.85);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.ns-brand-link:hover .ns-header-logo {
+  border-color: rgba(112, 200, 255, 0.65);
+  transform: translateY(-1px);
+}
+
+.ns-game-brand {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  z-index: 22;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: rgba(133, 137, 149, 0.65);
+  pointer-events: none;
+}
+
+.ns-game-brand.is-visible {
+  display: block;
+}
+
+.ns-menu-logo-frame {
+  width: min(370px, 82vw);
+  margin: 2px auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-menu-logo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1672 / 941;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid rgba(37, 40, 50, 0.9);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
 }
 
 .ns-brand-eyebrow {
@@ -600,6 +672,16 @@ html, body {
   .ns-top-sound {
     top: 10px;
     right: 10px;
+  }
+  .ns-site-brand {
+    top: 10px;
+    left: 10px;
+  }
+  .ns-header-logo {
+    width: 82px;
+  }
+  .ns-menu-logo-frame {
+    width: min(280px, 80vw);
   }
   .ns-game-bar {
     bottom: 10px;

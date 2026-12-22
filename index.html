@@ -4,12 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#08090C" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <title>NEON STRIKE — Typing Space Defence</title>
   <link rel="stylesheet" href="css/style.css" />
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
 </head>
 <body>
   <main id="game-container" aria-label="Neon Strike typing shooter game"></main>
+
+  <header class="ns-site-brand" id="site-brand-bar">
+    <a href="#" id="brand-home-link" class="ns-brand-link" aria-label="NEON STRIKE Home">
+      <img src="assets/neon-strike-logo.png" alt="NEON STRIKE" class="ns-header-logo" />
+    </a>
+  </header>
+
+  <div class="ns-game-brand" id="game-brand-mini" aria-hidden="true">NEON STRIKE</div>
 
   <div class="ns-top-sound" id="menu-sound-bar">
     <button class="ns-icon-btn" id="btn-global-sound" aria-label="Toggle sound">SOUND: ON</button>
